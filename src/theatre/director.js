@@ -164,6 +164,7 @@ export class Director {
    * first time, so it costs nothing in normal play.
    */
   async toggleStudio() {
+    if (!__STUDIO__) return false;
     if (!this.studio) {
       const mod = await import('@theatre/studio');
       // The package is CommonJS; bundlers differ in how deep the default sits.

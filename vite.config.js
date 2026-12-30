@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+// Theatre.js Studio is AGPL-3.0, so public builds leave it out unless STUDIO=1 is set.
+export default defineConfig(({ command }) => ({
+  define: { __STUDIO__: JSON.stringify(command === 'serve' || process.env.STUDIO === '1') },
   base: './',
   server: { open: true },
   build: {
@@ -13,4 +15,4 @@ export default defineConfig({
     },
   },
   optimizeDeps: { include: ['@theatre/core', '@theatre/studio'] },
-});
+}));

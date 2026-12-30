@@ -21,7 +21,7 @@ npm run dev
 | Use the held relic | E, Shift | Tap the relic slot |
 | Pause | P, Esc | Pause button |
 | Frame counter / depth of field / sound | F / B / M | Pause menu |
-| Theatre.js Studio | T | |
+| Theatre.js Studio (development only) | T | |
 
 One stumble brings the Warden into view. A second one while it is close ends the run. Clean running and coins push it back.
 
@@ -50,7 +50,7 @@ Lens (depth of field, bloom, vignette) has no keyframes and can be changed direc
 
 Studio keeps your edits in this browser only. To ship them, select the project in Studio, export it to JSON, save it as `src/theatre/state.json`, and in `src/theatre/director.js` replace the `state` import with `import state from './state.json'`.
 
-Studio is a separate chunk that is fetched only when T is first pressed. It is licensed AGPL-3.0 (`@theatre/core` is Apache-2.0), so check that licence before shipping a public build that includes it.
+Studio is licensed AGPL-3.0 (`@theatre/core` is Apache-2.0), so it is available in `npm run dev` but left out of `npm run build`. To include it, build with `STUDIO=1 npm run build`. It is then a separate chunk, fetched only when T is first pressed.
 
 ## Performance notes
 

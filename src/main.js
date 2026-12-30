@@ -87,7 +87,7 @@ const ui = new UI(save, {
 
 let studioLoading = false;
 async function toggleStudio() {
-  if (studioLoading) return;
+  if (!__STUDIO__ || studioLoading) return;
   studioLoading = true;
   try {
     // Studio freezes the run, so scrubbing any clip previews it on the live scene.
