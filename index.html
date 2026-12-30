@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0b1016" />
+    <meta name="description" content="ASHLAR: run the broken causeway above the clouds. The Warden is right behind you." />
+    <title>ASHLAR</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b1016'/%3E%3Cpath d='M3 13V8a5 5 0 0 1 10 0v5h-3V8a2 2 0 0 0-4 0v5z' fill='%23ff9a4a'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="Game view"></canvas>
+
+    <div id="hud" hidden>
+      <div class="run">
+        <p class="dist"><span id="dist">0</span><small>m</small></p>
+        <p class="score"><span id="score">0</span> points</p>
+      </div>
+      <div class="purse">
+        <p class="coins"><i class="coin"></i><span id="coins">0</span></p>
+        <p class="score"><span id="banked">0</span> banked</p>
+        <button id="pause-btn" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" /></svg></button>
+      </div>
+      <p id="turn" aria-hidden="true"></p>
+      <ul id="bars"></ul>
+      <button id="slot" type="button" aria-label="Use relic">
+        <span id="slot-icon"></span><span id="slot-name">No relic</span><kbd>E</kbd>
+      </button>
+    </div>
+    <p id="toast" role="status"></p>
+    <p id="stats" hidden></p>
+
+    <main id="menu" class="screen" hidden>
+      <h1 id="title"></h1>
+      <p class="lede">The causeway is falling and its Warden is awake. Run.</p>
+      <div class="actions">
+        <button id="play" class="go" type="button">Play</button>
+        <button id="open-shop" type="button">Upgrades</button>
+      </div>
+      <dl class="records">
+        <div><dt>Best distance</dt><dd id="best"></dd></div>
+        <div><dt>High score</dt><dd id="high"></dd></div>
+        <div><dt>Banked coins</dt><dd id="bank"></dd></div>
+      </dl>
+      <p class="keys keyboard"><kbd>A</kbd><kbd>D</kbd> lanes and corners <kbd>Space</kbd> jump <kbd>S</kbd> slide <kbd>E</kbd> use relic</p>
+      <p class="keys touch">Swipe sideways for lanes and corners, up to jump, down to slide</p>
+    </main>
+
+    <section id="over" class="screen" hidden>
+      <h2 id="over-title"></h2>
+      <p class="lede" id="over-why"></p>
+      <dl class="records">
+        <div><dt>Distance</dt><dd id="over-dist"></dd></div>
+        <div><dt>Score</dt><dd id="over-score"></dd></div>
+        <div><dt>Coins</dt><dd id="over-coins"></dd></div>
+        <div><dt>Banked</dt><dd id="over-bank"></dd></div>
+      </dl>
+      <div class="actions">
+        <button id="again" class="go" type="button">Run again</button>
+        <button id="open-shop-2" type="button">Upgrades</button>
+        <button id="home" type="button">Title</button>
+      </div>
+    </section>
+
+    <section id="pause" class="screen" hidden>
+      <h2>Paused</h2>
+      <div class="actions">
+        <button id="resume" class="go" type="button">Resume</button>
+        <button id="quit" type="button">Bank coins and leave</button>
+      </div>
+      <div class="settings">
+        <button type="button" data-setting="quality">Quality <b></b></button>
+        <button type="button" data-setting="dof">Depth of field <b></b></button>
+        <button type="button" data-setting="muted">Sound <b></b></button>
+        <button type="button" data-setting="fps">Frame counter <b></b></button>
+      </div>
+    </section>
+
+    <section id="shop" class="screen" hidden>
+      <header>
+        <h2>Upgrades</h2>
+        <p class="coins"><i class="coin"></i><span id="shop-bank">0</span></p>
+      </header>
+      <ul id="shop-list"></ul>
+      <footer>
+        <button id="close-shop" class="go" type="button">Done</button>
+        <button id="reset" type="button">Reset save</button>
+      </footer>
+    </section>
+
+    <noscript>ASHLAR needs JavaScript and WebGL 2.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

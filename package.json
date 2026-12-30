@@ -1,0 +1,21 @@
+{
+  "name": "ashlar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ASHLAR - an endless 3D causeway runner built with Three.js and Theatre.js 0.5",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/saira-semi-condensed": "5.2.7",
+    "@theatre/core": "0.5.1",
+    "@theatre/studio": "0.5.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}
