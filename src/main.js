@@ -1,6 +1,3 @@
-import '@fontsource/saira-semi-condensed/latin-400.css';
-import '@fontsource/saira-semi-condensed/latin-600.css';
-import './ui/style.css';
 import * as THREE from 'three';
 import { Renderer } from './render/renderer.js';
 import { createMaterials } from './render/materials.js';

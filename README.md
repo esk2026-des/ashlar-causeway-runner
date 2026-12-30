@@ -27,7 +27,7 @@ One stumble brings the Warden into view. A second one while it is close ends the
 
 ## Tuning
 
-- `src/config.js`: speeds, jump, Warden distances, ability tables, upgrade prices, save key.
+- `src/config.js`: speeds, late-game difficulty (`LATE_*`), jump, Warden distances, ability tables, upgrade prices, save key.
 - `src/theatre/timeline.js`: every keyframe, by clip.
 - `src/world/track.js`: module weights and hazard layouts.
 

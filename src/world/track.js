@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  LANE, ROW, HALF_WIDTH, MODULE_ROWS, LEAD_IN, LEAD_OUT, VIEW_AHEAD, KEEP_BEHIND, clamp, lerp,
+  LANE, ROW, HALF_WIDTH, MODULE_ROWS, LEAD_IN, LEAD_OUT, VIEW_AHEAD, KEEP_BEHIND, clamp, lerp, lateAt,
 } from '../config.js';
 import { InstancePool } from '../render/instances.js';
 import * as kit from '../render/geometry.js';
@@ -68,7 +68,7 @@ export class Track {
       p('tunnel', kit.tunnel(), mats.stone, 60, cast),
       p('hurdle', kit.hurdle(), mats.stone, 48, receive),
       p('beam', kit.beam(), mats.stone, 14, cast),
-      p('blocker', kit.blocker(), mats.stone, 36, cast),
+      p('blocker', kit.blocker(), mats.stone, 48, cast),
       p('endWall', kit.endWall(), mats.stone, 10, receive),
       p('brazier', kit.brazier(), mats.stone, 40, receive),
       p('tree', kit.tree(), mats.foliage, 54, receive),
@@ -132,6 +132,8 @@ export class Track {
     this.lastTurn = 0;
     this.sameTurns = 0;
     this.lastModule = STRAIGHT;
+    this.lastCombo = false;
+    this.endsInJump = false; // the module just laid leaves the runner in the air
     this.built = 0; // metres generated so far
     this.untilRelic = 90;
     this.lane = 1;
@@ -225,6 +227,7 @@ export class Track {
       this.pools[this.id[name]].clearBox(Math.min(ox, x2) - pad, Math.max(ox, x2) + pad, Math.min(oz, z2) - pad, Math.max(oz, z2) + pad);
     }
 
+    this.endsInJump = false; // a corner is room enough to land
     for (let m = 0; m < modules; m++) {
       const row = LEAD_IN + m * MODULE_ROWS;
       const type = first && m < 2 ? m : this.chooseModule(speed);
@@ -242,6 +245,8 @@ export class Track {
   chooseModule(speed) {
     const hard = clamp((speed - 12.5) / 10, 0, 1);
     const w = [2.2 - hard, 1.7, 0.9 + hard * 0.8, 1.1 + hard * 0.8, 1.1];
+    // A fast jump covers most of a module, so leave room to land before the next one.
+    if (this.endsInJump && lateAt(this.built) > 0) w[BRIDGE] = 0;
     let total = 0;
     for (let i = 0; i < w.length; i++) {
       if (i === this.lastModule) w[i] *= 0.25;
@@ -262,9 +267,19 @@ export class Track {
    */
   fillModule(seg, row, type, speed, calm) {
     const fast = speed > 17;
+    const late = lateAt(this.built);
     const n = calm ? 0 : fast ? 1 : 2;
+    const landing = late > 0 && this.endsInJump; // no second jump straight after one
+    this.endsInJump = false;
     const at = (i) => row + (fast ? 4 : 2 + i * 4);
     const from = this.lane;
+    // Never two combos in a row, so each one is followed by room to recover.
+    const combo = late > 0 && type !== LEDGE && type !== BRIDGE && !this.lastCombo && chance(0.15 + late * 0.6);
+    this.lastCombo = combo;
+    if (combo) {
+      this.combo(seg, row, landing);
+      return;
+    }
 
     if (type === LEDGE) {
       // The path narrows to two lanes, sometimes to one, then opens out again.
@@ -278,6 +293,7 @@ export class Track {
       if (!single && !calm) {
         const r = row + 5;
         if (chance(0.5)) {
+          this.endsInJump = true;
           for (let l = 0; l < 3; l++) if (two & (1 << l)) this.obstacle(seg, HURDLE, r, l);
           this.coinArc(seg, this.rowD(r), keep, speed);
         } else {
@@ -293,6 +309,7 @@ export class Track {
     if (type === BRIDGE) {
       const gap = row + 3;
       seg.floor[gap] = 0;
+      this.endsInJump = true;
       if (speed > 15) seg.floor[gap + 1] = 0;
       if (speed > 22) seg.floor[gap + 2] = 0;
       const rows = speed > 22 ? 3 : speed > 15 ? 2 : 1;
@@ -311,24 +328,28 @@ export class Track {
       const d = this.rowD(r);
       const roll = rnd();
       const prev = this.lane;
-      if (roll < 0.24) {
+      if (roll < (landing ? 0.46 : 0.24)) {
         this.obstacle(seg, BEAM, r, 1);
         this.coinLine(seg, d - 3, 5, prev, 0.55);
       } else if (roll < 0.46) {
         for (let l = 0; l < 3; l++) this.obstacle(seg, HURDLE, r, l);
+        this.endsInJump = true;
         this.coinArc(seg, d, prev, speed);
       } else {
         // Shrines close one or two lanes. The open lane may still need a jump.
         const open = pick(3);
-        const both = chance(fast ? 0.65 : 0.45);
+        const both = chance(fast ? 0.65 + late * 0.25 : 0.45);
         const other = (open + 1 + pick(2)) % 3;
         for (let l = 0; l < 3; l++) {
           if (l === open) continue;
           if (both || l === other) this.obstacle(seg, BLOCK, r, l);
           else if (chance(0.5)) this.obstacle(seg, HURDLE, r, l);
         }
-        const jump = both && chance(0.25);
-        if (jump) this.obstacle(seg, HURDLE, r, open);
+        const jump = both && !landing && chance(0.25 + late * 0.25);
+        if (jump) {
+          this.obstacle(seg, HURDLE, r, open);
+          this.endsInJump = true;
+        }
         this.lane = open;
         const lead = fast ? 11 : 7.5;
         this.coinPath(seg, d - lead, d - 2.4, prev, open);
@@ -338,6 +359,39 @@ export class Track {
     }
     if (calm && row > LEAD_IN) this.coinLine(seg, this.rowD(row), 8, this.lane);
     else if (fast && chance(0.4)) this.coinLine(seg, this.rowD(row), 6, from);
+  }
+
+  /**
+   * Late game: two hazards in one module, 12 m apart. The second always asks for
+   * a different move, and it can always be reached from the way out of the first.
+   */
+  combo(seg, row, landing) {
+    const a = row + 2;
+    const b = row + 6;
+    const roll = landing ? 0.3 + rnd() * 0.7 : rnd();
+    if (roll < 0.3) {
+      // Jump, then drop into a slide.
+      for (let l = 0; l < 3; l++) this.obstacle(seg, HURDLE, a, l);
+      this.obstacle(seg, BEAM, b, 1);
+      this.coinLine(seg, this.rowD(b) - 1.6, 4, this.lane, 0.55);
+    } else if (roll < 0.55) {
+      // Slide, then jump out of it.
+      this.obstacle(seg, BEAM, a, 1);
+      for (let l = 0; l < 3; l++) this.obstacle(seg, HURDLE, b, l);
+      this.endsInJump = true;
+      this.coinLine(seg, this.rowD(a) - 1.6, 4, this.lane, 0.55);
+    } else {
+      // Weave: one open lane, then the lane next to it.
+      const first = this.lane === 1 ? pick(3) : chance(0.5) ? 1 : this.lane;
+      const second = first === 1 ? (chance(0.5) ? 0 : 2) : 1;
+      for (let l = 0; l < 3; l++) {
+        if (l !== first) this.obstacle(seg, BLOCK, a, l);
+        if (l !== second) this.obstacle(seg, BLOCK, b, l);
+      }
+      this.coinPath(seg, this.rowD(a) + 1.5, this.rowD(b) - 1.5, first, second);
+      this.coinLine(seg, this.rowD(b), 3, second);
+      this.lane = second;
+    }
   }
 
   obstacle(seg, type, row, lane) {

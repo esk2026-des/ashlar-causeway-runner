@@ -64,6 +64,10 @@ h2 { font-size: clamp(38px, 6vw, 68px); line-height: 1; font-weight: 600; letter
 .settings button { min-height: 44px; padding: 0 16px; font-weight: 400; }
 .settings b { font-weight: 600; margin-left: 6px; color: var(--ember); }
 
+/* ---- could not start ---- */
+#unsupported, #broken { background: var(--ink); justify-content: safe center; overflow-y: auto; }
+#unsupported ol { padding-left: 1.3em; max-width: 34em; display: grid; gap: 8px; font-size: 18px; }
+
 /* ---- shop ---- */
 #shop { background: rgb(11 16 22 / 0.86); align-items: center; justify-content: safe center; gap: 18px; overflow-y: auto; }
 #shop > * { width: min(780px, 100%); }

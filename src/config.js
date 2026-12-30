@@ -16,6 +16,13 @@ export const SPEED_MIN = 12.5;
 export const SPEED_MAX = 27;
 export const SPEED_RAMP = 2300; // metres over which speed closes ~63% of the range
 
+// The late game. Past LATE_START the run never levels off: speed keeps climbing,
+// ever more slowly, and hazards and the Warden get meaner towards LATE_FULL.
+export const LATE_START = 3000; // m
+export const LATE_FULL = 15000; // m
+export const LATE_SPEED = 4.2; // extra m/s each time (distance past start + LATE_SCALE) grows by a factor of e
+export const LATE_SCALE = 4000; // m
+
 export const GRAVITY = 31;
 export const JUMP_V = 11;
 export const SLIDE_TIME = 0.68;
@@ -23,6 +30,7 @@ export const JUMP_BUFFER = 0.16;
 export const COYOTE = 0.09;
 
 export const THREAT_TIME = 6.5; // how long a stumble keeps the Warden close (s)
+export const THREAT_TIME_LATE = 11; // the same, once the late game is in full swing (s)
 export const GAP_HOME = 6.6; // Warden's usual distance behind the runner (m)
 export const GAP_NEAR = 3.1; // distance after a stumble (m)
 export const LEAD_MAX = 8; // extra distance earned by clean running (m)
@@ -84,3 +92,11 @@ export const smooth = (a, b, v) => {
   const t = clamp((v - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };
+
+/** Running speed at a distance, before boosts and stumbles (m/s). */
+export const cruiseAt = (distance) =>
+  SPEED_MIN + (SPEED_MAX - SPEED_MIN) * (1 - Math.exp(-distance / SPEED_RAMP))
+  + LATE_SPEED * Math.log(1 + Math.max(0, distance - LATE_START) / LATE_SCALE);
+
+/** How far into the late game a distance is: 0 up to LATE_START, 1 from LATE_FULL. */
+export const lateAt = (distance) => clamp((distance - LATE_START) / (LATE_FULL - LATE_START), 0, 1);

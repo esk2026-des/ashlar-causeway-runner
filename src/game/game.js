@@ -55,6 +55,7 @@ export class Game {
     this.coins = 0;
     this.pickups = 0;
     this.threat = 0;
+    this.threatFull = C.THREAT_TIME; // length of the current threat
     this.lead = 0;
     this.gap = C.GAP_HOME - 0.6;
     this.dieT = 0;
@@ -144,7 +145,7 @@ export class Game {
   stepRun(dt) {
     const ab = this.abilities;
     ab.tick(dt);
-    const cruise = C.SPEED_MIN + (C.SPEED_MAX - C.SPEED_MIN) * (1 - Math.exp(-this.distance / C.SPEED_RAMP));
+    const cruise = C.cruiseAt(this.distance);
     this.boostMul = damp(this.boostMul, ab.speed, 7, dt);
     this.drag = damp(this.drag, 1, 1.6, dt);
     this.speed = cruise * this.boostMul * this.drag;
@@ -340,7 +341,8 @@ export class Game {
       this.die('caught');
       return;
     }
-    this.threat = C.THREAT_TIME;
+    this.threatFull = C.lerp(C.THREAT_TIME, C.THREAT_TIME_LATE, C.lateAt(this.distance));
+    this.threat = this.threatFull;
     this.lead = 0;
     this.drag = 0.72;
     this.slideT = 0;
@@ -430,7 +432,7 @@ export class Game {
       this.threat = Math.max(0, this.threat - dt);
       this.lead = Math.min(C.LEAD_MAX, this.lead + dt * 0.13);
       let want;
-      if (this.threat > 0) want = C.GAP_NEAR + (1 - this.threat / C.THREAT_TIME) * 1.3;
+      if (this.threat > 0) want = C.GAP_NEAR + (1 - this.threat / this.threatFull) * 1.3;
       else {
         // Early in a run it still surges to the bottom of the frame now and then.
         const surge = Math.max(0, Math.sin(this.time * 0.55)) ** 3 * Math.max(0, 1 - this.lead / 5);

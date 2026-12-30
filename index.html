@@ -88,7 +88,24 @@
       </footer>
     </section>
 
+    <section id="unsupported" class="screen" role="alert" hidden>
+      <h2>This browser can't draw the game</h2>
+      <p class="lede">ASHLAR needs WebGL 2, which is missing or turned off here. To fix it, try these in order:</p>
+      <ol>
+        <li>Turn on graphics acceleration (also called hardware acceleration) in your browser's settings, then restart the browser.</li>
+        <li>Update your browser to the latest version.</li>
+        <li>Open the game in another browser: Chrome, Edge, Firefox or Safari.</li>
+      </ol>
+      <div class="actions"><button class="go" type="button" data-reload>Try again</button></div>
+    </section>
+
+    <section id="broken" class="screen" role="alert" hidden>
+      <h2>The game couldn't start</h2>
+      <p class="lede">Something went wrong while loading. Check your connection and try again.</p>
+      <div class="actions"><button class="go" type="button" data-reload>Try again</button></div>
+    </section>
+
     <noscript>ASHLAR needs JavaScript and WebGL 2.</noscript>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/boot.js"></script>
   </body>
 </html>
